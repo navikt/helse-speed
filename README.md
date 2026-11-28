@@ -1,10 +1,26 @@
-speed
-============
+# Speed
 
-Et mellomlager for PDL som bruker Redis for caching.
+Mellomlager foran PDL. Appene i team SAS henter personopplysninger og identer fra Speed i stedet for å spørre PDL direkte.
 
-`speed-async` reagerer på identendringsmeldinger via PDLs LEESAH-topic og sørger for at cachen slettes for de
-aktuelle identene.
+## Apper
+
+| App | Modul | Hva den gjør |
+|---|---|---|
+| speed-api | [api](api) | Svarer med personopplysninger og identer, fra mellomlageret eller fra PDL |
+| speed-async | [async](async) | Tømmer mellomlageret når PDL melder om endringer på en person |
+
+## Integrasjoner
+
+### speed-api
+
+- **Svarer** andre apper i team SAS med personopplysninger, identer, vergemål og fremtidsfullmakter og geografisk tilknytning. Blant brukerne er Spesialist, Spedisjon, Sporbar, Spanner, Spennende, Vedtaksfeed og flere sparkel- og spre-apper.
+- **Henter** opplysningene fra PDL når de ikke ligger i mellomlageret.
+- **Lagrer** svarene i et mellomlager i Valkey.
+
+### speed-async
+
+- **Mottar** endringer på personer fra PDL på topicen `pdl.leesah-v1`.
+- **Ber** speed-api tømme mellomlageret for alle identene til personen.
 
 ## Kom i gang
 
@@ -39,6 +55,18 @@ val identer = retryBlocking {
 ```
 
 ## API
+
+| Endepunkt | Svarer med |
+|---|---|
+| `POST /api/person` | Navn, fødselsdato, dødsdato, kjønn og adressebeskyttelse |
+| `POST /api/ident` | Gjeldende fødselsnummer, aktør-id og NPID |
+| `DELETE /api/ident` | Tømmer mellomlageret for identene i forespørselen |
+| `POST /api/alle_identer` | Alle identene til personen, både gjeldende og historiske |
+| `POST /api/historiske_identer` | Tidligere fødselsnumre |
+| `POST /api/vergemål_eller_fremtidsfullmakt` | Vergemål og fremtidsfullmakter |
+| `POST /api/geografisk_tilknytning` | Kommune, bydel eller land personen hører til |
+
+Svarene har feltet `kilde`, som er `CACHE` eller `PDL`. Under er noen av endepunktene beskrevet i detalj.
 
 ### Autentisering
 
@@ -80,7 +108,8 @@ Settes som `callId`-header. Viss det ikke er satt vil Speed lage en.
   "mellomnavn": null,
   "etternavn": "MUFFINS",
   "adressebeskyttelse": "UGRADERT",
-  "kjønn": "MANN"
+  "kjønn": "MANN",
+  "kilde": "CACHE"
 }
 ```
 
@@ -143,7 +172,8 @@ Settes som `callId`-header. Viss det ikke er satt vil Speed lage en.
 **Response body**:
 ```json
 {
-  "fødselsnumre": ["gammelt_fnr", "enda_eldre_fnr"]
+  "fødselsnumre": ["gammelt_fnr", "enda_eldre_fnr"],
+  "kilde": "CACHE"
 }
 ```
 
@@ -151,4 +181,4 @@ Settes som `callId`-header. Viss det ikke er satt vil Speed lage en.
 Spørsmål knyttet til koden eller prosjektet kan stilles som issues her på GitHub.
 
 ## For NAV-ansatte
-Interne henvendelser kan sendes via Slack i kanalen #team-sas-værsågod.
+Interne henvendelser kan sendes via Slack i kanalen #sykepenger-værsågod.
