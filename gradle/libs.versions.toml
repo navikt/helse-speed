@@ -1,6 +1,6 @@
 [versions]
-tbdLibs = "20261125.1015"
-sykepengerGradlePlugins = "20261129.0010"
+tbdLibs = "20261202.0840"
+sykepengerGradlePlugins = "20261202.0800"
 
 [libraries]
 avro = "org.apache.avro:avro:1.12.2"
