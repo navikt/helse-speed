@@ -4,7 +4,7 @@ sykepengerGradlePlugins = "20261202.0800"
 
 [libraries]
 avro = "org.apache.avro:avro:1.12.2"
-jedis = "redis.clients:jedis:8.0.2"
+jedis = "redis.clients:jedis:8.1.0"
 ktor-client-contentNegotiation = { module = "io.ktor:ktor-client-content-negotiation" }
 ktor-server-auth = { module = "io.ktor:ktor-server-auth" }
 ktor-server-auth-jwt = { module = "io.ktor:ktor-server-auth-jwt" }
