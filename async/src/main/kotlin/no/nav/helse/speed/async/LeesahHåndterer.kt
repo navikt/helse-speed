@@ -11,7 +11,7 @@ import java.time.Duration
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
 
-class FolkeregisteridentifikatorRiver(
+class LeesahHåndterer(
     private val consumer: KafkaConsumer<ByteArray, GenericRecord>,
     private val speedClient: SpeedClient,
 ) {

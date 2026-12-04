@@ -40,7 +40,7 @@ fun main() {
             ByteArrayDeserializer(),
             LeesahDeserializer(),
         )
-    val fregRiver = FolkeregisteridentifikatorRiver(leesahConsumer, speedClient)
+    val fregRiver = LeesahHåndterer(leesahConsumer, speedClient)
     val fregThread = Thread { fregRiver.runBlocking() }
 
     RapidApplication
