@@ -11,9 +11,13 @@ dependencies {
     api(libs.rapidsAndRivers)
     api(libs.tbdLibs.azureTokenClientDefault)
     api(libs.tbdLibs.speedClient)
+    api(libs.tbdLibs.kafka)
+    api(libs.sykepengerLibs.recordConsumer)
+    runtimeOnly(libs.sykepengerLibs.logging)
 
     api(libs.avro)
 
+    testImplementation(libs.sykepengerLibs.testing)
     testImplementation(libs.tbdLibs.rapidsAndRiversTest)
     testImplementation(libs.tbdLibs.mockHttpClient)
     testImplementation(libs.mockk)

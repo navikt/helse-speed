@@ -1,6 +1,7 @@
 [versions]
 tbdLibs = "20261202.0840"
 sykepengerGradlePlugins = "20261202.0800"
+sykepengerLibs = "20261201.1521"
 
 [libraries]
 avro = "org.apache.avro:avro:1.12.2"
@@ -13,11 +14,15 @@ logstash-logback-encoder = "net.logstash.logback:logstash-logback-encoder:9.0"
 mockk = "io.mockk:mockk:1.14.13"
 rapidsAndRivers = "com.github.navikt:rapids-and-rivers:2026111908531795074794"
 tbdLibs-azureTokenClientDefault = { module = "com.github.navikt.tbd-libs:azure-token-client-default", version.ref = "tbdLibs" }
+tbdLibs-kafka = { module = "com.github.navikt.tbd-libs:kafka", version.ref = "tbdLibs" }
 tbdLibs-mockHttpClient = { module = "com.github.navikt.tbd-libs:mock-http-client", version.ref = "tbdLibs" }
 tbdLibs-naisfulApp = { module = "com.github.navikt.tbd-libs:naisful-app", version.ref = "tbdLibs" }
 tbdLibs-naisfulTestApp = { module = "com.github.navikt.tbd-libs:naisful-test-app", version.ref = "tbdLibs" }
 tbdLibs-rapidsAndRiversTest = { module = "com.github.navikt.tbd-libs:rapids-and-rivers-test", version.ref = "tbdLibs" }
 tbdLibs-speedClient = { module = "com.github.navikt.tbd-libs:speed-client", version.ref = "tbdLibs" }
+sykepengerLibs-logging = { module = "no.nav.sykepenger.libs:logging", version.ref = "sykepengerLibs" }
+sykepengerLibs-recordConsumer = { module = "no.nav.sykepenger.libs:record-consumer", version.ref = "sykepengerLibs" }
+sykepengerLibs-testing = { module = "no.nav.sykepenger.libs:testing", version.ref = "sykepengerLibs" }
 
 [plugins]
 sykepenger-deployable = { id = "no.nav.sykepenger.deployable", version.ref = "sykepengerGradlePlugins" }
