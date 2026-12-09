@@ -25,7 +25,9 @@ import tools.jackson.module.kotlin.jacksonObjectMapper
 import java.net.URI
 import java.time.Duration
 
-private val logg = LoggerFactory.getLogger(::main.javaClass)
+// naisful logger exception-meldinger i meldingsteksten, så loggerne den får skal bare til Team Logs
+private val naisfulApplicationLogger = LoggerFactory.getLogger("tjenestekall.speed-api")
+private val naisfulCallLogger = LoggerFactory.getLogger("tjenestekall.speed-api.CallLogging")
 private val logger = navngittLogger("no.nav.helse.speed.api.App")
 private val sikkerlogg = navngittLogger("tjenestekall")
 private val objectmapper = jacksonObjectMapper()
@@ -64,8 +66,8 @@ fun launchApp(env: Map<String, String>) {
         naisApp(
             meterRegistry = meterRegistry,
             objectMapper = objectmapper,
-            applicationLogger = logg,
-            callLogger = LoggerFactory.getLogger("no.nav.helse.speed.api.CallLogging"),
+            applicationLogger = naisfulApplicationLogger,
+            callLogger = naisfulCallLogger,
             timersConfig = { call, _ ->
                 val headersAsString =
                     call.request.headers
