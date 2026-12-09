@@ -1,12 +1,11 @@
 package no.nav.helse.speed.async
 
+import no.nav.sykepenger.libs.logging.navngittLogger
 import org.apache.avro.Schema
 import org.apache.avro.generic.GenericDatumReader
 import org.apache.avro.generic.GenericRecord
 import org.apache.avro.io.DecoderFactory
 import org.apache.kafka.common.serialization.Deserializer
-import org.slf4j.Logger
-import org.slf4j.LoggerFactory
 import java.util.Base64
 
 class LeesahDeserializer : Deserializer<GenericRecord> {
@@ -27,7 +26,12 @@ class LeesahDeserializer : Deserializer<GenericRecord> {
             try {
                 deserialize(data, skjema)
             } catch (exception: Exception) {
-                sikkerlogg.feilVedDeserialisering(data, exception, versjon)
+                sikkerlogg.warn(
+                    "Klarte ikke å deserialisere personhendelse fra leesah",
+                    exception,
+                    "skjemaversjon" to versjon,
+                    "base64" to Base64.getEncoder().encodeToString(data),
+                )
                 lastException = exception
                 null
             }
@@ -50,13 +54,7 @@ class LeesahDeserializer : Deserializer<GenericRecord> {
     }
 
     companion object {
-        private val sikkerlogg = LoggerFactory.getLogger("tjenestekall")
-
-        private fun Logger.feilVedDeserialisering(
-            data: ByteArray,
-            throwable: Throwable,
-            versjon: String,
-        ) = warn("Klarte ikke å deserialisere Personhendelse-melding fra Leesah med $versjon. Base64='${Base64.getEncoder().encodeToString(data)}'", throwable)
+        private val sikkerlogg = navngittLogger("tjenestekall")
 
         private fun String.lastSkjema() = Schema.Parser().parse(LeesahDeserializer::class.java.getResourceAsStream("/pdl/Personhendelse_$this.avsc"))
     }
