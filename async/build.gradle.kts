@@ -13,7 +13,7 @@ dependencies {
     api(libs.tbdLibs.speedClient)
     api(libs.tbdLibs.kafka)
     api(libs.sykepengerLibs.recordConsumer)
-    runtimeOnly(libs.sykepengerLibs.logging)
+    implementation(libs.sykepengerLibs.logging)
 
     api(libs.avro)
 

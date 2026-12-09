@@ -1,10 +1,10 @@
 package no.nav.helse.speed.async
 
 import com.github.navikt.tbd_libs.rapids_and_rivers.withMDC
+import no.nav.sykepenger.libs.logging.navngittLogger
 import org.apache.avro.generic.GenericData
 import org.apache.avro.generic.GenericRecord
 import org.apache.kafka.clients.consumer.ConsumerRecord
-import org.slf4j.LoggerFactory
 import java.util.UUID
 
 class LeesahHåndterer(
@@ -26,7 +26,7 @@ class LeesahHåndterer(
         record: GenericRecord,
         callId: String,
     ) {
-        sikkerlogg.info("mottok melding om folkeregisteridentifikator:\n$record")
+        sikkerlogg.info("Mottok melding om folkeregisteridentifikator", "personhendelse" to record.toString())
         val folkeregisteridentifikator = record.get("Folkeregisteridentifikator")
         if (folkeregisteridentifikator !is GenericData.Record) return
         val ident = folkeregisteridentifikator["identifikasjonsnummer"].toString()
@@ -38,7 +38,7 @@ class LeesahHåndterer(
         record: GenericRecord,
         callId: String,
     ) {
-        sikkerlogg.info("mottok melding om $opplysningstype:\n$record")
+        sikkerlogg.info("Mottok personhendelse", "opplysningstype" to opplysningstype, "personhendelse" to record.toString())
         tømMellomlager(record, null, callId)
     }
 
@@ -53,15 +53,15 @@ class LeesahHåndterer(
             buildList<String> {
                 if (personidenter is List<*>) personidenter.forEach { add("$it") }
                 if (ident != null) {
-                    sikkerlogg.info("identen er i listen fra før: {}", any { it == ident }.toString())
+                    sikkerlogg.info("Sjekket om den nye identen er i listen fra før", "erIListenFraFør" to (ident in this).toString())
                     add(ident)
                 }
             }
-        sikkerlogg.info("tømmer mellomlager for identene: $identer")
+        sikkerlogg.info("Tømmer mellomlageret", "identer" to identer.joinToString())
         tømMellomlagerISpeed(identer, callId)
     }
 
     private companion object {
-        private val sikkerlogg = LoggerFactory.getLogger("tjenestekall")
+        private val sikkerlogg = navngittLogger("tjenestekall")
     }
 }
