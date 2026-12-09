@@ -12,7 +12,7 @@ import no.nav.helse.speed.api.pdl.PdlResultat.BadRequest
 import no.nav.helse.speed.api.pdl.PdlResultat.GenericError
 import no.nav.helse.speed.api.pdl.PdlResultat.NotFound
 import no.nav.helse.speed.api.pdl.PdlResultat.Ok
-import org.slf4j.LoggerFactory
+import no.nav.sykepenger.libs.logging.navngittLogger
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.module.kotlin.readValue
 import java.net.URI
@@ -29,7 +29,7 @@ class PdlClient(
     private val httpClient: HttpClient = HttpClient.newHttpClient(),
 ) {
     private companion object {
-        private val sikkerlogg = LoggerFactory.getLogger("tjenestekall")
+        private val sikkerlogg = navngittLogger("tjenestekall")
     }
 
     internal fun hentIdenter(
@@ -268,7 +268,7 @@ class PdlClient(
     private inline fun <reified T> parseResponseBody(response: HttpResponse<String>): Result<PdlResponse<T>> =
         try {
             val content = response.body()
-            sikkerlogg.info("svar fra pdl: http ${response.statusCode()}:\n$content")
+            sikkerlogg.info("Svar fra PDL", "httpStatusCode" to response.statusCode().toString(), "responseBody" to content)
             objectMapper
                 .readValue<PdlResponse<T>>(content)
                 .ok()

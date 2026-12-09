@@ -25,7 +25,8 @@ import no.nav.helse.speed.api.pdl.PdlGeografiskTilknytning
 import no.nav.helse.speed.api.pdl.PdlPersoninfo
 import no.nav.helse.speed.api.pdl.PdlResultat
 import no.nav.helse.speed.api.pdl.PdlVergemålEllerFremtidsfullmakt
-import org.slf4j.LoggerFactory
+import no.nav.sykepenger.libs.logging.loggError
+import no.nav.sykepenger.libs.logging.loggInfo
 import redis.clients.jedis.JedisPool
 import redis.clients.jedis.params.SetParams
 import tools.jackson.databind.ObjectMapper
@@ -107,12 +108,12 @@ class Identtjeneste(
             jedisPool.resource.use { jedis ->
                 jedis
                     .get(cacheKey)
-                    ?.also { logg.info("hentet svar fra mellomlager") }
+                    ?.also { loggInfo("Hentet svar fra mellomlager") }
                     ?.let { objectMapper.readValue<T>(it).ok() }
                     ?.also { Metrikkverdi(T::class.simpleName ?: "UKJENT", Metrikkverdi.Oppslagoperasjon.LESE).økTeller(meterRegistry) }
             }
         } catch (err: Exception) {
-            sikkerlogg.error("Kunne ikke koble til jedis, fall-backer til ingen cache: ${err.message}", err)
+            loggError("Kunne ikke koble til jedis, fall-backer til ingen cache", err)
             null
         }
 
@@ -329,12 +330,12 @@ class Identtjeneste(
     ) {
         try {
             jedisPool.resource.use { jedis ->
-                logg.info("lagrer pdl-svar i mellomlager")
+                loggInfo("Lagrer pdl-svar i mellomlager")
                 jedis.set(cacheKey, objectMapper.writeValueAsString(resultat), SetParams.setParams().ex(IDENT_EXPIRATION_SECONDS))
             }
             Metrikkverdi(T::class.simpleName ?: "UKJENT", Metrikkverdi.Oppslagoperasjon.SKRIVE).økTeller(meterRegistry)
         } catch (err: Exception) {
-            sikkerlogg.error("Kunne ikke koble til jedis, fall-backer til ingen cache: ${err.message}", err)
+            loggError("Kunne ikke koble til jedis, fall-backer til ingen cache", err)
         }
     }
 
@@ -374,9 +375,6 @@ class Identtjeneste(
         private const val CACHE_PREFIX_VERGEMÅLOPPSLAG = "vergemaal_"
         private const val CACHE_PREFIX_GEOGRAFISK_TILKNYTNINGOPPSLAG = "geografisk_"
         private val IDENT_EXPIRATION_SECONDS: Long = Duration.ofDays(7).toSeconds()
-
-        private val logg = LoggerFactory.getLogger(this::class.java)
-        private val sikkerlogg = LoggerFactory.getLogger("tjenestekall")
     }
 }
 

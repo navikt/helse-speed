@@ -8,8 +8,7 @@ sykepengerDeployable {
 }
 
 dependencies {
-    api(libs.logback.classic)
-    api(libs.logstash.logback.encoder)
+    implementation(libs.sykepengerLibs.logging)
 
     api(libs.jedis)
 

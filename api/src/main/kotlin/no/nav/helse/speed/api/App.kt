@@ -15,6 +15,7 @@ import io.micrometer.prometheusmetrics.PrometheusConfig
 import io.micrometer.prometheusmetrics.PrometheusMeterRegistry
 import io.prometheus.metrics.model.registry.PrometheusRegistry
 import no.nav.helse.speed.api.pdl.PdlClient
+import no.nav.sykepenger.libs.logging.navngittLogger
 import org.slf4j.LoggerFactory
 import redis.clients.jedis.DefaultJedisClientConfig
 import redis.clients.jedis.HostAndPort
@@ -25,13 +26,13 @@ import java.net.URI
 import java.time.Duration
 
 private val logg = LoggerFactory.getLogger(::main.javaClass)
-private val sikkerlogg = LoggerFactory.getLogger("tjenestekall")
+private val logger = navngittLogger("no.nav.helse.speed.api.App")
+private val sikkerlogg = navngittLogger("tjenestekall")
 private val objectmapper = jacksonObjectMapper()
 
 fun main() {
     Thread.currentThread().setUncaughtExceptionHandler { _, e ->
-        logg.error("Ufanget exception: {}", e.message, e)
-        sikkerlogg.error("Ufanget exception: {}", e.message, e)
+        logger.error("Ufanget exception", e)
     }
 
     launchApp(System.getenv())
@@ -71,7 +72,7 @@ fun launchApp(env: Map<String, String>) {
                         .entries()
                         .filterNot { (key, _) -> key.lowercase() == "authorization" }
                         .joinToString("; ") { "${it.key}=${it.value}" }
-                sikkerlogg.info("headers for request: $headersAsString")
+                sikkerlogg.info("Headere for request", "headers" to headersAsString)
                 this
                     .tag("azp_name", call.principal<JWTPrincipal>()?.get("azp_name") ?: "n/a")
                     // https://github.com/linkerd/polixy/blob/main/DESIGN.md#l5d-client-id-client-id
@@ -104,7 +105,7 @@ private fun lagJedistilkobling(env: Map<String, String>): JedisPool {
             .ssl(true)
             .hostnameVerifier { hostname, _ ->
                 val evaluering = hostname == uri.host
-                logg.info("verifiserer vertsnavn $hostname: {}", evaluering)
+                logger.info("Verifiserer vertsnavn for Valkey", "vertsnavn" to hostname, "godkjent" to evaluering.toString())
                 evaluering
             }.build()
     val poolConfig =
